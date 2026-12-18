@@ -57,6 +57,7 @@ export default function AdminProducts() {
   const [search, setSearch] = useState("");
   const [showInventory, setShowInventory] = useState(false);
   const [view, setView] = useState("tile");
+  const [statusFilter, setStatusFilter] = useState("In Stock");
   const [inventorySummary, setInventorySummary] = useState({ totalInventoryValue: 0, totalCostValue: 0, totalPotentialProfit: 0 });
   const [saleProduct, setSaleProduct] = useState(null);
   const fileRef = useRef();
@@ -159,10 +160,17 @@ export default function AdminProducts() {
     } catch { }
   };
 
-  const filtered = products.filter(p =>
-    p.name.toLowerCase().includes(search.toLowerCase()) ||
-    p.brand.toLowerCase().includes(search.toLowerCase())
-  );
+const STATUSES = ["In Stock", "Servicing", "Sold"];
+const getStatus = (p) => p.status || "In Stock";
+
+const filtered = products.filter(p => {
+  const q = search.toLowerCase();
+  const matchesSearch =
+    (p.name || "").toLowerCase().includes(q) ||
+    (p.brand || "").toLowerCase().includes(q);
+
+  return matchesSearch && getStatus(p) === statusFilter;
+});
 
   const getMargin = (p) => {
     if (!p.costPrice || !p.price) return null;
@@ -220,7 +228,22 @@ export default function AdminProducts() {
             </button>
           </div>
         </div>
-
+{/* Status filter */}
+<div className="flex gap-2 flex-wrap">
+  {STATUSES.map(s => (
+    <button
+      key={s}
+      onClick={() => setStatusFilter(s)}
+      className={`px-3 py-2 text-xs font-bold tracking-[1px] uppercase rounded-sm border cursor-pointer transition-colors ${
+        statusFilter === s
+          ? "bg-[#C8A03C]/10 text-[#C8A03C] border-[#C8A03C]/40"
+          : "bg-[#1a1a1a] text-gray-500 border-white/5 hover:text-white"
+      }`}
+    >
+      {s} ({products.filter(p => getStatus(p) === s).length})
+    </button>
+  ))}
+</div>
         {/* Tile view */}
         {view === "tile" && (
           loading ? (
